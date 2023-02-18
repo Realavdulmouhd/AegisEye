@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: aegiseye_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aegiseye_user
+      POSTGRES_PASSWORD: aegiseye_password
+      POSTGRES_DB: aegiseye_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - aegiseye_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegiseye_user -d aegiseye_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  aegiseye_postgres_data:
