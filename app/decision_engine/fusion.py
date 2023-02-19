@@ -4,6 +4,7 @@ from app.decision_engine.evidence import (
     AccessDecision,
     DecisionInput,
     DecisionResult,
+    DeviceTrust,
     ReplayRisk,
 )
 from app.decision_engine.policy_engine import evaluate_hard_security_rules
@@ -11,6 +12,7 @@ from app.decision_engine.risk_engine import (
     calculate_final_confidence,
     calculate_risk_score,
 )
+from app.decision_engine.validation import InvalidEvidenceError, validate_decision_input
 
 
 def _missing_required_modalities(payload: DecisionInput) -> list[str]:
@@ -73,19 +75,63 @@ def _build_evidence_summary(payload: DecisionInput) -> dict[str, object]:
     }
 
 
+def _safe_deny(reason: str) -> DecisionResult:
+    return DecisionResult(
+        decision=AccessDecision.SYSTEM_ERROR_SAFE_DENY,
+        final_score=0.0,
+        risk_score=1.0,
+        reasons=[reason],
+    )
+
+
+def _direct_grant_blockers(payload: DecisionInput) -> list[str]:
+    """
+    Conditions under which a high score is still not enough to open the door.
+
+    Each one returns the step-up check that would resolve it.
+    """
+
+    blockers: list[str] = []
+
+    if payload.liveness.spoof_indicators:
+        blockers.append("liveness_challenge")
+
+    if payload.context.device_trust == DeviceTrust.UNTRUSTED:
+        blockers.append("trusted_device")
+
+    return blockers
+
+
 def evaluate_access(payload: DecisionInput) -> DecisionResult:
     """
     Produces the final AegisEye access decision.
 
     The engine follows this order:
 
-    1. Evaluate hard security rules.
-    2. Check required missing evidence.
-    3. Calculate final confidence and risk.
-    4. Decide grant, step-up, deny, or admin review.
-    5. Return an explainable decision object.
+    1. Validate every input field. Malformed input is a safe deny.
+    2. Evaluate hard security rules.
+    3. Check required missing evidence.
+    4. Calculate final confidence and risk.
+    5. Decide grant, step-up, deny, or admin review.
+    6. Return an explainable decision object.
+
+    The function never raises. Any unexpected error becomes
+    SYSTEM_ERROR_SAFE_DENY so that a caller cannot fail open by mishandling
+    an exception.
     """
 
+    try:
+        validate_decision_input(payload)
+    except InvalidEvidenceError as exc:
+        return _safe_deny(f"Decision input was rejected: {exc}")
+
+    try:
+        return _evaluate_valid_input(payload)
+    except Exception:  # noqa: BLE001 - the engine must fail closed on any error
+        return _safe_deny("The decision engine failed while evaluating the evidence.")
+
+
+def _evaluate_valid_input(payload: DecisionInput) -> DecisionResult:
     evidence_summary = _build_evidence_summary(payload)
 
     hard_decision, hard_reasons = evaluate_hard_security_rules(
@@ -131,13 +177,30 @@ def evaluate_access(payload: DecisionInput) -> DecisionResult:
     ]
 
     if payload.liveness.replay_risk == ReplayRisk.MEDIUM:
-        reasons.append("Replay risk is medium, so the decision requires stronger confidence.")
+        reasons.append("Replay risk is medium, which lowers liveness confidence.")
 
     if payload.liveness.spoof_indicators:
         reasons.append(
             "Possible spoofing indicators were observed: "
             + ", ".join(sorted(payload.liveness.spoof_indicators))
             + "."
+        )
+
+    blockers = _direct_grant_blockers(payload)
+
+    if final_score >= payload.policy.grant_threshold and blockers:
+        reasons.append(
+            "Final confidence meets the grant threshold, but direct access is "
+            "withheld until the step-up checks pass."
+        )
+
+        return DecisionResult(
+            decision=AccessDecision.STEP_UP_REQUIRED,
+            final_score=final_score,
+            risk_score=risk_score,
+            reasons=reasons,
+            required_step_up=blockers,
+            evidence_summary=evidence_summary,
         )
 
     if final_score >= payload.policy.grant_threshold:

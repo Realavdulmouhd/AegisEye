@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from app.decision_engine.evidence import (
     BiometricEvidence,
     ContextEvidence,
@@ -7,9 +9,15 @@ from app.decision_engine.evidence import (
     LivenessEvidence,
     ReplayRisk,
 )
+from app.decision_engine.validation import require_unit_interval
 
 
 def clamp_score(value: float) -> float:
+    # min() and max() return the first argument when compared with NaN, which
+    # used to turn a NaN score into full confidence.
+    if not math.isfinite(value):
+        return 0.0 if math.isnan(value) or value < 0 else 1.0
+
     return max(0.0, min(1.0, value))
 
 
@@ -17,8 +25,7 @@ def validate_score(name: str, value: float | None) -> None:
     if value is None:
         return
 
-    if value < 0 or value > 1:
-        raise ValueError(f"{name} must be between 0 and 1.")
+    require_unit_interval(name, value)
 
 
 def validate_biometric_scores(evidence: BiometricEvidence) -> None:
@@ -126,9 +133,6 @@ def context_confidence(context: ContextEvidence) -> float:
 
     if context.failed_attempts_last_10_minutes > 0:
         score -= min(0.35, context.failed_attempts_last_10_minutes * 0.07)
-
-    if context.admin_override_active:
-        score += 0.05
 
     return clamp_score(score)
 

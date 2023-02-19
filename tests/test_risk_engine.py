@@ -257,9 +257,8 @@ def test_invalid_score_is_rejected() -> None:
         policy=DecisionPolicy(),
     )
 
-    try:
-        evaluate_access(payload)
-    except ValueError as exc:
-        assert "face must be between 0 and 1." in str(exc)
-    else:
-        raise AssertionError("Invalid biometric score was not rejected.")
+    result = evaluate_access(payload)
+
+    assert result.decision == AccessDecision.SYSTEM_ERROR_SAFE_DENY
+    assert result.granted is False
+    assert "face must be between 0 and 1." in result.explanation
