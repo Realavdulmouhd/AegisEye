@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from sqlalchemy import delete
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
+from app.database.models.audit_log import AuditLog
 from app.database.models.biometric_template import BiometricTemplate
 from app.database.models.user import User
-from app.database.session import SessionLocal
 from app.schemas.enrollment import EnrollmentRequest, PrototypeBiometricVector
 from app.services.enrollment_service import (
     DuplicateBiometricTemplateError,
@@ -12,104 +14,65 @@ from app.services.enrollment_service import (
 )
 
 
-def _cleanup_user(username: str) -> None:
-    with SessionLocal() as db:
-        user = db.query(User).filter(User.username == username).first()
-
-        if user is not None:
-            db.query(BiometricTemplate).filter(BiometricTemplate.user_id == user.id).delete()
-            db.delete(user)
-            db.commit()
-
-
-def test_enrollment_stores_encrypted_templates() -> None:
-    username = "test.enrollment.secure"
-    _cleanup_user(username)
-
-    request = EnrollmentRequest(
+def face_request(username: str, vector: list[float]) -> EnrollmentRequest:
+    return EnrollmentRequest(
         username=username,
-        full_name="Secure Enrollment Test",
+        full_name="Synthetic Test Identity",
         role="EMPLOYEE",
         biometrics=[
             PrototypeBiometricVector(
                 modality="FACE",
                 model_name="test-face-vector-v1",
                 quality_score=0.92,
-                vector=[0.10, 0.20, 0.30, 0.40],
+                vector=vector,
             )
         ],
     )
 
-    with SessionLocal() as db:
-        service = EnrollmentService(db)
-        response = service.enroll_user(request)
 
-        stored_user = db.query(User).filter(User.username == username).one()
-        stored_template = (
-            db.query(BiometricTemplate)
-            .filter(BiometricTemplate.user_id == stored_user.id)
-            .one()
-        )
+def test_enrollment_stores_encrypted_templates(db_session: Session) -> None:
+    service = EnrollmentService(db_session)
+    vector = [0.10, 0.20, 0.30, 0.40]
 
-        serialized = service.template_protector.serialize_vector([0.10, 0.20, 0.30, 0.40])
+    response = service.enroll_user(face_request("test.enrollment.secure", vector))
 
-        assert response.username == username
-        assert response.status == "ACTIVE"
-        assert stored_template.encrypted_template != serialized
-        assert stored_template.reference_hash is not None
-        assert stored_template.modality == "FACE"
+    stored_user = db_session.scalars(
+        select(User).where(User.username == "test.enrollment.secure")
+    ).one()
+    stored_template = db_session.scalars(
+        select(BiometricTemplate).where(BiometricTemplate.user_id == stored_user.id)
+    ).one()
+    serialized = service.template_protector.serialize_vector(vector)
 
-    _cleanup_user(username)
+    assert response.username == "test.enrollment.secure"
+    assert response.status == "ACTIVE"
+    assert stored_template.encrypted_template != serialized
+    assert serialized not in stored_template.encrypted_template
+    assert service.template_protector.decrypt_template(stored_template.encrypted_template) == serialized
+    assert stored_template.reference_hash is not None
+    assert stored_template.modality == "FACE"
 
 
-def test_duplicate_biometric_reference_is_blocked() -> None:
-    first_username = "test.duplicate.first"
-    second_username = "test.duplicate.second"
+def test_enrollment_writes_an_audit_event(db_session: Session) -> None:
+    EnrollmentService(db_session).enroll_user(face_request("audited.user", [0.3, 0.1, 0.9]))
 
-    _cleanup_user(first_username)
-    _cleanup_user(second_username)
+    event = db_session.scalars(select(AuditLog)).one()
 
-    first_request = EnrollmentRequest(
-        username=first_username,
-        full_name="Duplicate First",
-        role="EMPLOYEE",
-        biometrics=[
-            PrototypeBiometricVector(
-                modality="FACE",
-                model_name="test-face-vector-v1",
-                quality_score=0.91,
-                vector=[0.77, 0.66, 0.55, 0.44],
-            )
-        ],
-    )
+    assert event.event_type == "USER_ENROLLED"
+    assert event.metadata_json["raw_biometric_storage"] is False
+    assert "vector" not in str(event.metadata_json)
 
-    second_request = EnrollmentRequest(
-        username=second_username,
-        full_name="Duplicate Second",
-        role="EMPLOYEE",
-        biometrics=[
-            PrototypeBiometricVector(
-                modality="FACE",
-                model_name="test-face-vector-v1",
-                quality_score=0.91,
-                vector=[0.77, 0.66, 0.55, 0.44],
-            )
-        ],
-    )
 
-    with SessionLocal() as db:
-        service = EnrollmentService(db)
-        service.enroll_user(first_request)
+def test_duplicate_biometric_reference_is_blocked(db_session: Session) -> None:
+    vector = [0.77, 0.66, 0.55, 0.44]
+    service = EnrollmentService(db_session)
+    service.enroll_user(face_request("test.duplicate.first", vector))
 
-    with SessionLocal() as db:
-        service = EnrollmentService(db)
+    with pytest.raises(DuplicateBiometricTemplateError, match="Enrollment blocked"):
+        service.enroll_user(face_request("test.duplicate.second", vector))
 
-        try:
-            service.enroll_user(second_request)
-        except DuplicateBiometricTemplateError as exc:
-            assert "Enrollment blocked" in str(exc)
-        else:
-            raise AssertionError("Duplicate biometric reference was not blocked.")
+    usernames = set(db_session.scalars(select(User.username)))
+    events = [event.event_type for event in db_session.scalars(select(AuditLog))]
 
-    _cleanup_user(first_username)
-    _cleanup_user(second_username)
+    assert usernames == {"test.duplicate.first"}
+    assert "DUPLICATE_BIOMETRIC_BLOCKED" in events

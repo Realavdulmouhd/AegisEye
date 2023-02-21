@@ -1,24 +1,19 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.database.session import SessionLocal
-
+from app.database.session import get_db
 
 router = APIRouter()
 
 
 @router.get("/health")
 def health_check() -> dict:
-    """
-    Basic API health check.
-
-    This endpoint proves that the backend can start, load configuration,
-    and respond correctly before biometric logic is added.
-    """
+    """Reports that the API is up and which door mode it runs in."""
 
     settings = get_settings()
 
@@ -32,26 +27,24 @@ def health_check() -> dict:
 
 
 @router.get("/health/database")
-def database_health_check() -> dict:
+def database_health_check(db: Session = Depends(get_db)) -> dict:
     """
-    Database health check.
+    Checks that the API can reach the database.
 
-    This proves the API can reach PostgreSQL. If the database is down, the
-    endpoint fails safely instead of pretending the system is healthy.
+    A failure returns 503 with a fixed message. The driver error is not
+    included because it can contain host names and user names.
     """
 
     try:
-        with SessionLocal() as db:
-            db.execute(text("SELECT 1"))
-
-        return {
-            "status": "ok",
-            "database": "connected",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-
+        db.execute(text("SELECT 1"))
     except SQLAlchemyError as exc:
         raise HTTPException(
             status_code=503,
             detail="Database is not reachable.",
         ) from exc
+
+    return {
+        "status": "ok",
+        "database": "connected",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
