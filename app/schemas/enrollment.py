@@ -1,49 +1,66 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, field_validator
+
+VALID_MODALITIES = frozenset(
+    {"FACE", "EYE", "VOICE", "EYE_MOVEMENT", "FINGERPRINT_SIM", "GAIT_SIM"}
+)
+
+# Large enough for the experimental descriptors (64 to 128 values) and for
+# common embedding sizes, small enough to bound request cost.
+MAX_VECTOR_LENGTH = 2048
+
+FiniteFloat = Annotated[float, Field(allow_inf_nan=False)]
 
 
 class PrototypeBiometricVector(BaseModel):
     """
-    Prototype biometric vector.
+    A biometric template supplied as a numeric vector.
 
-    In the real biometric modules, this vector will come from face, eye, voice,
-    fingerprint, gait, or eye-movement embedding logic. For now, we use numeric
-    vectors to test the secure enrollment pipeline without storing raw images
-    or raw audio.
+    Raw images and audio are never accepted here. The vector comes from the
+    capture pipelines or, in tests, from synthetic data.
     """
 
-    modality: str = Field(
-        ...,
-        examples=["FACE", "EYE", "VOICE"],
-    )
+    modality: str = Field(..., max_length=50, examples=["FACE", "EYE", "VOICE"])
     model_name: str = Field(
         default="prototype-vector-v1",
         min_length=3,
         max_length=120,
     )
-    quality_score: float = Field(
+    quality_score: FiniteFloat = Field(
         ...,
         ge=0,
         le=1,
-        description="Enrollment quality score between 0 and 1.",
+        description="Capture quality between 0 and 1. It is not an identity score.",
     )
-    vector: list[float] = Field(
+    vector: list[FiniteFloat] = Field(
         ...,
         min_length=3,
-        description="Prototype embedding vector. Raw biometric samples are not accepted here.",
+        max_length=MAX_VECTOR_LENGTH,
+        description="Template vector. Raw biometric samples are not accepted here.",
     )
+
+    @field_validator("modality")
+    @classmethod
+    def _normalize_modality(cls, value: str) -> str:
+        normalized = value.strip().upper()
+        if normalized not in VALID_MODALITIES:
+            raise ValueError(f"Unsupported biometric modality: {value}")
+        return normalized
 
 
 class EnrollmentRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=80)
     full_name: str = Field(..., min_length=3, max_length=160)
-    role: str = Field(default="EMPLOYEE")
+    role: str = Field(default="EMPLOYEE", max_length=50)
 
     biometrics: list[PrototypeBiometricVector] = Field(
         ...,
         min_length=1,
-        description="One or more protected biometric templates to enroll.",
+        max_length=len(VALID_MODALITIES),
+        description="One template per modality.",
     )
 
 

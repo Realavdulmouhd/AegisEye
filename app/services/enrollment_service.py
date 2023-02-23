@@ -9,18 +9,13 @@ from sqlalchemy.orm import Session
 from app.core.encryption import TemplateProtector
 from app.database.models.biometric_template import BiometricTemplate
 from app.database.models.user import User
-from app.schemas.enrollment import EnrollmentRequest, EnrolledTemplateResponse, EnrollmentResponse
+from app.schemas.enrollment import (
+    VALID_MODALITIES,
+    EnrolledTemplateResponse,
+    EnrollmentRequest,
+    EnrollmentResponse,
+)
 from app.services.audit_service import AuditService
-
-
-VALID_MODALITIES = {
-    "FACE",
-    "EYE",
-    "VOICE",
-    "EYE_MOVEMENT",
-    "FINGERPRINT_SIM",
-    "GAIT_SIM",
-}
 
 VALID_ROLES = {
     "OWNER",
@@ -29,6 +24,11 @@ VALID_ROLES = {
     "EMPLOYEE",
     "VISITOR",
 }
+
+# Roles that can change what other people may do. The HTTP API refuses to
+# create them; only someone with direct database access can, through this
+# service.
+PRIVILEGED_ROLES = {"OWNER", "ADMIN", "SECURITY_OFFICER"}
 
 
 class EnrollmentError(RuntimeError):
@@ -40,6 +40,10 @@ class DuplicateBiometricTemplateError(EnrollmentError):
 
 
 class InvalidEnrollmentInputError(EnrollmentError):
+    pass
+
+
+class EnrollmentConflictError(EnrollmentError):
     pass
 
 
@@ -91,7 +95,14 @@ class EnrollmentService:
         )
 
         self.db.add(user)
-        self.db.flush()
+
+        try:
+            self.db.flush()
+        except IntegrityError as exc:
+            self.db.rollback()
+            raise EnrollmentConflictError(
+                "Enrollment failed because the username is already taken."
+            ) from exc
 
         stored_templates: list[BiometricTemplate] = []
 
@@ -126,8 +137,8 @@ class EnrollmentService:
             self.db.commit()
         except IntegrityError as exc:
             self.db.rollback()
-            raise InvalidEnrollmentInputError(
-                "Enrollment failed because the username already exists or a database constraint was violated."
+            raise EnrollmentConflictError(
+                "Enrollment failed because the username or a biometric reference already exists."
             ) from exc
 
         self.db.refresh(user)
