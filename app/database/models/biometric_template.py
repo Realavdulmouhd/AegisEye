@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, LargeBinary, String
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, LargeBinary, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -81,6 +81,14 @@ class BiometricTemplate(Base):
             name="biometric_templates_quality_score_range",
         ),
         Index("ix_biometric_templates_user_modality", "user_id", "modality"),
+        # Final guard against two concurrent enrollments of the same template.
+        Index(
+            "uq_biometric_templates_active_reference_hash",
+            "reference_hash",
+            unique=True,
+            postgresql_where=text("is_active"),
+            sqlite_where=text("is_active"),
+        ),
     )
 
     def __repr__(self) -> str:

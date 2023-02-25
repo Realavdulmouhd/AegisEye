@@ -78,6 +78,20 @@ class EnrollmentService:
         self.audit_service = AuditService(db)
 
     def enroll_user(self, request: EnrollmentRequest) -> EnrollmentResponse:
+        """
+        Creates the user, templates and audit event in one transaction.
+
+        Any failure rolls the whole transaction back, so an enrollment either
+        completes or leaves nothing behind.
+        """
+
+        try:
+            return self._enroll_user(request)
+        except BaseException:
+            self.db.rollback()
+            raise
+
+    def _enroll_user(self, request: EnrollmentRequest) -> EnrollmentResponse:
         role = request.role.upper().strip()
 
         if role not in VALID_ROLES:

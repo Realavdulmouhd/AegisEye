@@ -53,13 +53,21 @@ class TemplateProtector:
             ) from exc
 
     def serialize_vector(self, vector: Iterable[float]) -> bytes:
-        array = np.asarray(list(vector), dtype=np.float32)
+        try:
+            array = np.asarray(list(vector), dtype=np.float32)
+        except (TypeError, ValueError) as exc:
+            raise TemplateProtectionError("Biometric template vector must contain numbers.") from exc
 
         if array.ndim != 1:
             raise TemplateProtectionError("Biometric template vector must be one-dimensional.")
 
         if array.size == 0:
             raise TemplateProtectionError("Biometric template vector cannot be empty.")
+
+        # json.dumps would write NaN and Infinity as non-standard tokens, and
+        # a non-finite template can never be matched meaningfully.
+        if not np.isfinite(array).all():
+            raise TemplateProtectionError("Biometric template vector must be finite.")
 
         payload = {
             "dtype": "float32",
