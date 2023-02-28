@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api.routes import enrollment, health
+from app.api.routes import enrollment, health, users
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -46,4 +46,10 @@ app.include_router(
     enrollment.router,
     prefix=settings.api_prefix,
     tags=["Enrollment"],
+)
+
+app.include_router(
+    users.router,
+    prefix=settings.api_prefix,
+    tags=["Template lifecycle"],
 )

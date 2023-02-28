@@ -207,9 +207,11 @@ class EnrollmentService:
     def _block_duplicate_templates(self, prepared_templates: list[PreparedTemplate]) -> None:
         reference_hashes = [template.reference_hash for template in prepared_templates]
 
+        # Inactive templates belong to revoked users. Matching them too stops
+        # a revoked person from enrolling again under a new username. Erasing
+        # a user's templates is what releases their references.
         statement = select(BiometricTemplate).where(
             BiometricTemplate.reference_hash.in_(reference_hashes),
-            BiometricTemplate.is_active.is_(True),
         )
 
         existing = self.db.execute(statement).scalars().first()
