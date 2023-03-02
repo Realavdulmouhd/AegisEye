@@ -1,21 +1,17 @@
-fastapi[standard-no-fastapi-cloud-cli]==0.115.6
-uvicorn[standard]==0.34.0
+# Runtime dependencies. Python 3.11 or newer.
+fastapi[standard-no-fastapi-cloud-cli]==0.165.0
+uvicorn[standard]==0.55.0
 
-sqlalchemy==2.0.36
-psycopg[binary]==3.2.3
-alembic==1.14.0
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+alembic==1.20.1
 
-pydantic==2.10.4
-pydantic-settings==2.7.0
-python-dotenv==1.0.1
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
 
-cryptography==44.0.0
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
+cryptography==51.0.0
 
-numpy==2.2.1
-opencv-python==4.10.0.84
-
-pytest==8.3.4
-pytest-cov==6.0.0
-httpx==0.28.1
+numpy==2.4.6
+opencv-python==5.1.0.95
+sounddevice==0.5.6
