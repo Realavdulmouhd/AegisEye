@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import getpass
 import sys
 
 import cv2

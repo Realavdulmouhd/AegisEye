@@ -185,6 +185,10 @@ def main() -> int:
                 ]
             )
 
+        if username is None or full_name is None:
+            print("Username and full name are required.")
+            return 1
+
         request = EnrollmentRequest(
             username=username,
             full_name=full_name,

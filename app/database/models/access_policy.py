@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, JSON, String
+from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -68,7 +68,7 @@ class AccessPolicy(Base):
         onupdate=lambda: datetime.now(timezone.utc),
     )
 
-    door: Mapped["Door"] = relationship(back_populates="access_policies")
+    door: Mapped[Door] = relationship(back_populates="access_policies")
 
     __table_args__ = (
         CheckConstraint(

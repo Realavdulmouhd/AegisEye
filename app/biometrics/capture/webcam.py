@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 
 import cv2
@@ -8,6 +9,12 @@ import numpy as np
 
 class CaptureError(RuntimeError):
     pass
+
+
+def default_backend(platform: str = sys.platform) -> int:
+    # DirectShow opens Windows webcams quickly and reliably. Other platforms
+    # let OpenCV choose (V4L2 on Linux, AVFoundation on macOS).
+    return cv2.CAP_DSHOW if platform == "win32" else cv2.CAP_ANY
 
 
 @dataclass(frozen=True)
@@ -22,10 +29,10 @@ class Webcam:
         self.config = config
         self.device: cv2.VideoCapture | None = None
 
-    def __enter__(self) -> "Webcam":
+    def __enter__(self) -> Webcam:
         self.device = cv2.VideoCapture(
             self.config.camera_index,
-            cv2.CAP_DSHOW,
+            default_backend(),
         )
 
         if not self.device.isOpened():

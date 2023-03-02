@@ -69,20 +69,20 @@ class Door(Base):
         nullable=True,
     )
 
-    access_policies: Mapped[list["AccessPolicy"]] = relationship(
+    access_policies: Mapped[list[AccessPolicy]] = relationship(
         back_populates="door",
         cascade="all, delete-orphan",
     )
 
-    authentication_attempts: Mapped[list["AuthenticationAttempt"]] = relationship(
+    authentication_attempts: Mapped[list[AuthenticationAttempt]] = relationship(
         back_populates="door",
     )
 
-    audit_logs: Mapped[list["AuditLog"]] = relationship(
+    audit_logs: Mapped[list[AuditLog]] = relationship(
         back_populates="door",
     )
 
-    admin_overrides: Mapped[list["AdminOverride"]] = relationship(
+    admin_overrides: Mapped[list[AdminOverride]] = relationship(
         back_populates="door",
     )
 
@@ -90,5 +90,5 @@ class Door(Base):
         Index("ix_doors_door_code_active", "door_code", "is_active"),
     )
 
-def __repr__(self) -> str:
-    return f"Door(id={self.id!r}, door_code={self.door_code!r}, name={self.name!r})"
+    def __repr__(self) -> str:
+        return f"Door(id={self.id!r}, door_code={self.door_code!r}, name={self.name!r})"

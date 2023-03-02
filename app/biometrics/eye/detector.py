@@ -6,7 +6,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from app.biometrics.face.detector import FaceBox
+from app.biometrics.face.detector import DetectionError, FaceBox
 
 
 @dataclass(frozen=True)
@@ -19,20 +19,23 @@ class EyeBox:
 
 class EyeDetector:
     def __init__(self) -> None:
-        path = Path(cv2.data.haarcascades) / (
+        path = Path(cv2.data.haarcascades) / (  # type: ignore[attr-defined]
             "haarcascade_eye_tree_eyeglasses.xml"
         )
 
         self.classifier = cv2.CascadeClassifier(str(path))
 
         if self.classifier.empty():
-            raise RuntimeError("Eye detection model could not be loaded.")
+            raise DetectionError("Eye detection model could not be loaded.")
 
     def detect(
         self,
         frame: np.ndarray,
         face: FaceBox,
     ) -> list[EyeBox]:
+        if frame is None or frame.size == 0:
+            raise DetectionError("Cannot analyze an empty frame.")
+
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
         upper_height = max(1, int(face.height * 0.60))

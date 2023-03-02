@@ -60,15 +60,15 @@ class AdminOverride(Base):
         default=lambda: datetime.now(timezone.utc),
     )
 
-    admin: Mapped["User"] = relationship(
+    admin: Mapped[User] = relationship(
         foreign_keys=[admin_id],
         back_populates="admin_overrides_performed",
     )
-    target_user: Mapped["User | None"] = relationship(
+    target_user: Mapped[User | None] = relationship(
         foreign_keys=[target_user_id],
         back_populates="admin_overrides_as_target",
     )
-    door: Mapped["Door | None"] = relationship(back_populates="admin_overrides")
+    door: Mapped[Door | None] = relationship(back_populates="admin_overrides")
 
     __table_args__ = (
         CheckConstraint(

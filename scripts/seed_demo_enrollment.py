@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import delete
-
+from app.core.config import get_settings
 from app.database.models.biometric_template import BiometricTemplate
 from app.database.models.user import User
 from app.database.session import SessionLocal
@@ -9,7 +8,12 @@ from app.schemas.enrollment import EnrollmentRequest, PrototypeBiometricVector
 from app.services.enrollment_service import EnrollmentService
 
 
-def main() -> None:
+def main() -> int:
+    # This script deletes and recreates a user. It is for local demos only.
+    if get_settings().app_env == "production":
+        print("Refusing to seed demo data when APP_ENV is production.")
+        return 1
+
     request = EnrollmentRequest(
         username="demo.employee",
         full_name="Demo Employee",
@@ -60,6 +64,8 @@ def main() -> None:
                 f"quality={template.quality_score} | encrypted={template.encrypted}"
             )
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

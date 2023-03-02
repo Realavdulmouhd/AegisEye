@@ -4,7 +4,17 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, JSON, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -66,8 +76,8 @@ class AuthenticationAttempt(Base):
         default=lambda: datetime.now(timezone.utc),
     )
 
-    user: Mapped["User | None"] = relationship(back_populates="authentication_attempts")
-    door: Mapped["Door"] = relationship(back_populates="authentication_attempts")
+    user: Mapped[User | None] = relationship(back_populates="authentication_attempts")
+    door: Mapped[Door] = relationship(back_populates="authentication_attempts")
 
     __table_args__ = (
         CheckConstraint(

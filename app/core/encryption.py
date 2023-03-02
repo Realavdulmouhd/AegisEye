@@ -3,8 +3,8 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 import numpy as np
 from cryptography.fernet import Fernet, InvalidToken
@@ -72,7 +72,7 @@ class TemplateProtector:
         payload = {
             "dtype": "float32",
             "shape": [int(array.size)],
-            "values": [round(float(value), 7) for value in array.tolist()],
+            "values": [round(float(value), 7) for value in array],
         }
 
         return json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")

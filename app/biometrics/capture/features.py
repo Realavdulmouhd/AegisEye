@@ -3,8 +3,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from app.biometrics.face.detector import FaceBox
 from app.biometrics.eye.detector import EyeBox
+from app.biometrics.face.detector import FaceBox
 
 
 class ExperimentalFeatureExtractor:
@@ -29,14 +29,14 @@ class ExperimentalFeatureExtractor:
 
         normalized = resized.astype(np.float32) / 255.0
 
-        descriptor = cv2.dct(normalized)[:8, :8].flatten()
+        descriptor: np.ndarray = cv2.dct(normalized)[:8, :8].flatten().astype(np.float64)
 
         norm = float(np.linalg.norm(descriptor))
 
         if norm <= 1e-8:
             raise ValueError("Feature region has insufficient information.")
 
-        descriptor /= norm
+        descriptor = descriptor / norm
 
         return [float(value) for value in descriptor]
 

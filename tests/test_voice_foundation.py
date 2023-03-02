@@ -11,7 +11,6 @@ from app.biometrics.voice.pipeline import (
 )
 from app.biometrics.voice.quality import VoiceQualityGate
 
-
 SAMPLE_RATE = 16000
 
 

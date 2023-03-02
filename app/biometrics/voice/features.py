@@ -26,7 +26,7 @@ class ExperimentalVoiceExtractor:
         samples: np.ndarray,
         sample_rate: int,
     ) -> list[float]:
-        signal = np.asarray(samples, dtype=np.float64)
+        signal: np.ndarray = np.asarray(samples, dtype=np.float64)
 
         if signal.ndim != 1 or signal.size < 4096:
             raise ValueError("Audio is too short for feature extraction.")
@@ -37,7 +37,7 @@ class ExperimentalVoiceExtractor:
         if not 8000 <= sample_rate <= 48000:
             raise ValueError("Unsupported sample rate.")
 
-        signal = signal - np.mean(signal)
+        signal = (signal - np.mean(signal)).astype(np.float64)
 
         peak = float(np.max(np.abs(signal)))
         if peak < 1e-6:

@@ -4,15 +4,19 @@ services:
     container_name: aegiseye_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: aegiseye_user
-      POSTGRES_PASSWORD: aegiseye_password
-      POSTGRES_DB: aegiseye_db
+      # Development defaults. Override them in the shell or a .env file and
+      # update DATABASE_URL to match.
+      POSTGRES_USER: ${POSTGRES_USER:-aegiseye_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aegiseye_password}
+      POSTGRES_DB: ${POSTGRES_DB:-aegiseye_db}
     ports:
-      - "5433:5432"
+      # Bound to the loopback interface so the database is not reachable
+      # from other machines on the network.
+      - "127.0.0.1:5433:5432"
     volumes:
       - aegiseye_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aegiseye_user -d aegiseye_db"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
       timeout: 5s
       retries: 5

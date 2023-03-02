@@ -42,7 +42,7 @@ class QualityGate:
 
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-        brightness = float(np.mean(gray))
+        brightness = float(gray.mean())
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
         frame_area = frame.shape[0] * frame.shape[1]

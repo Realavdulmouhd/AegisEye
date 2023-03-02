@@ -25,7 +25,7 @@ class FaceBox:
 
 class FaceDetector:
     def __init__(self) -> None:
-        path = Path(cv2.data.haarcascades) / (
+        path = Path(cv2.data.haarcascades) / (  # type: ignore[attr-defined]
             "haarcascade_frontalface_default.xml"
         )
 

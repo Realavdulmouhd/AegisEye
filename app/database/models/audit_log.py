@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import DateTime, ForeignKey, Index, JSON, String, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -71,15 +71,15 @@ class AuditLog(Base):
         index=True,
     )
 
-    actor: Mapped["User | None"] = relationship(
+    actor: Mapped[User | None] = relationship(
         foreign_keys=[actor_id],
         back_populates="audit_logs_as_actor",
     )
-    target_user: Mapped["User | None"] = relationship(
+    target_user: Mapped[User | None] = relationship(
         foreign_keys=[target_user_id],
         back_populates="audit_logs_as_target",
     )
-    door: Mapped["Door | None"] = relationship(back_populates="audit_logs")
+    door: Mapped[Door | None] = relationship(back_populates="audit_logs")
 
     __table_args__ = (
         Index("ix_audit_logs_event_created", "event_type", "created_at"),

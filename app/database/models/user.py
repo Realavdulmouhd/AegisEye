@@ -55,26 +55,26 @@ class User(Base):
         onupdate=lambda: datetime.now(timezone.utc),
     )
 
-    biometric_templates: Mapped[list["BiometricTemplate"]] = relationship(
+    biometric_templates: Mapped[list[BiometricTemplate]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
     )
-    authentication_attempts: Mapped[list["AuthenticationAttempt"]] = relationship(
+    authentication_attempts: Mapped[list[AuthenticationAttempt]] = relationship(
         back_populates="user",
     )
-    audit_logs_as_actor: Mapped[list["AuditLog"]] = relationship(
+    audit_logs_as_actor: Mapped[list[AuditLog]] = relationship(
         foreign_keys="AuditLog.actor_id",
         back_populates="actor",
     )
-    audit_logs_as_target: Mapped[list["AuditLog"]] = relationship(
+    audit_logs_as_target: Mapped[list[AuditLog]] = relationship(
         foreign_keys="AuditLog.target_user_id",
         back_populates="target_user",
     )
-    admin_overrides_performed: Mapped[list["AdminOverride"]] = relationship(
+    admin_overrides_performed: Mapped[list[AdminOverride]] = relationship(
         foreign_keys="AdminOverride.admin_id",
         back_populates="admin",
     )
-    admin_overrides_as_target: Mapped[list["AdminOverride"]] = relationship(
+    admin_overrides_as_target: Mapped[list[AdminOverride]] = relationship(
         foreign_keys="AdminOverride.target_user_id",
         back_populates="target_user",
     )
