@@ -173,7 +173,8 @@ def _evaluate_valid_input(payload: DecisionInput) -> DecisionResult:
     risk_score = calculate_risk_score(final_score)
 
     reasons = [
-        "Identity, liveness, context, and policy evidence were evaluated."
+        "Identity, liveness, context, and policy evidence were evaluated.",
+        *hard_reasons,
     ]
 
     if payload.liveness.replay_risk == ReplayRisk.MEDIUM:

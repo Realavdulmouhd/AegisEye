@@ -162,3 +162,28 @@ def test_clamp_score_treats_nan_as_zero() -> None:
     assert clamp_score(math.nan) == 0.0
     assert clamp_score(2.0) == 1.0
     assert clamp_score(-1.0) == 0.0
+
+
+def test_untrusted_device_is_named_in_the_reasons() -> None:
+    payload = strong_payload()
+    payload = replace(
+        payload,
+        context=replace(payload.context, device_trust=DeviceTrust.UNTRUSTED),
+    )
+
+    result = evaluate_access(payload)
+
+    assert "trusted_device" in result.required_step_up
+    assert any("untrusted" in reason for reason in result.reasons)
+
+
+def test_spoof_indicators_are_reported_once() -> None:
+    payload = strong_payload()
+    payload = replace(
+        payload,
+        liveness=replace(payload.liveness, spoof_indicators=["screen_moire"]),
+    )
+
+    reasons = evaluate_access(payload).reasons
+
+    assert sum("screen_moire" in reason for reason in reasons) == 1

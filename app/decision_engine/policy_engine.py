@@ -90,12 +90,8 @@ def evaluate_hard_security_rules(
             ["Replay risk is high, so the biometric evidence cannot be trusted."],
         )
 
-    if liveness.spoof_indicators:
-        reasons.append(
-            "Spoofing indicators were detected: "
-            + ", ".join(sorted(liveness.spoof_indicators))
-            + "."
-        )
+    # Spoof indicators are not a hard deny on their own. The fusion step
+    # reports them and withholds a direct grant.
 
     if policy.require_liveness and liveness.liveness_passed is False:
         return (
