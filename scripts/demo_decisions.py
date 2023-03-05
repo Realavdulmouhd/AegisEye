@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Callable, Sequence
 from dataclasses import replace
+from typing import Any
 
 from app.decision_engine import (
     BiometricEvidence,
@@ -49,15 +50,15 @@ def _baseline() -> DecisionInput:
     )
 
 
-def _with_biometric(**changes: object) -> Callable[[], DecisionInput]:
+def _with_biometric(**changes: Any) -> Callable[[], DecisionInput]:
     return lambda: replace(_baseline(), biometric=replace(_baseline().biometric, **changes))
 
 
-def _with_liveness(**changes: object) -> Callable[[], DecisionInput]:
+def _with_liveness(**changes: Any) -> Callable[[], DecisionInput]:
     return lambda: replace(_baseline(), liveness=replace(_baseline().liveness, **changes))
 
 
-def _with_context(**changes: object) -> Callable[[], DecisionInput]:
+def _with_context(**changes: Any) -> Callable[[], DecisionInput]:
     return lambda: replace(_baseline(), context=replace(_baseline().context, **changes))
 
 
