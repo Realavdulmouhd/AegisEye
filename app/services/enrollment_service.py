@@ -87,6 +87,14 @@ class EnrollmentService:
 
         try:
             return self._enroll_user(request)
+        except IntegrityError as exc:
+            # The unique index on active reference hashes can fire at any
+            # flush, including the one the audit service makes, when another
+            # enrollment of the same template commits first.
+            self.db.rollback()
+            raise EnrollmentConflictError(
+                "Enrollment failed because the username or a biometric reference already exists."
+            ) from exc
         except BaseException:
             self.db.rollback()
             raise
