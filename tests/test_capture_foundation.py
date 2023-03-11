@@ -117,3 +117,37 @@ def test_experimental_descriptor_is_deterministic() -> None:
     assert len(first) == 64
     assert first == second
     assert np.isfinite(first).all()
+
+
+def test_capture_pipeline_rejects_a_frame_without_a_face() -> None:
+    from app.biometrics.capture.pipeline import CapturePipeline
+
+    frame = np.full((480, 640, 3), 128, dtype=np.uint8)
+
+    with pytest.raises(ValueError, match="Exactly one face must be visible."):
+        CapturePipeline().process(frame)
+
+
+def test_eye_descriptor_needs_exactly_two_regions_and_has_fixed_shape() -> None:
+    from app.biometrics.eye.detector import EyeBox
+
+    rng = np.random.default_rng(5)
+    frame = rng.integers(0, 255, size=(200, 200, 3), dtype=np.uint8)
+    extractor = ExperimentalFeatureExtractor()
+    right, left = EyeBox(120, 50, 40, 30), EyeBox(30, 50, 40, 30)
+
+    vector = extractor.eyes(frame, [right, left])
+
+    assert len(vector) == 128
+    assert np.isfinite(vector).all()
+    assert vector == extractor.eyes(frame, [left, right])
+
+    with pytest.raises(ValueError):
+        extractor.eyes(frame, [left])
+
+
+def test_flat_region_is_rejected_by_the_descriptor() -> None:
+    frame = np.zeros((100, 100, 3), dtype=np.uint8)
+
+    with pytest.raises(ValueError):
+        ExperimentalFeatureExtractor().face(frame, FaceBox(10, 10, 50, 50))
