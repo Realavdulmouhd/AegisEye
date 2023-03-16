@@ -13,5 +13,7 @@ python-dotenv==1.2.4
 cryptography==51.0.0
 
 numpy==2.4.6
-opencv-python==5.1.0.95
+# OpenCV 5 moved the Haar cascade classifier out of the main package, and
+# the face and eye detectors depend on it.
+opencv-python==4.14.0.94
 sounddevice==0.5.6
