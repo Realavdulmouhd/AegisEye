@@ -8,9 +8,9 @@ from app.decision_engine.evidence import (
     ContextEvidence,
     DecisionInput,
     DecisionPolicy,
-    LivenessEvidence,
     DeviceTrust,
     DoorStatus,
+    LivenessEvidence,
     ReplayRisk,
     UserStatus,
 )
