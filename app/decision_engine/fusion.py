@@ -93,10 +93,13 @@ def _direct_grant_blockers(payload: DecisionInput) -> list[str]:
 
     blockers: list[str] = []
 
-    if payload.liveness.spoof_indicators:
+    if payload.liveness.spoof_indicators or payload.liveness.challenge_passed is not True:
         blockers.append("liveness_challenge")
 
-    if payload.context.device_trust == DeviceTrust.UNTRUSTED:
+    if payload.liveness.replay_risk == ReplayRisk.UNKNOWN:
+        blockers.append("replay_check")
+
+    if payload.context.device_trust != DeviceTrust.TRUSTED:
         blockers.append("trusted_device")
 
     return blockers
@@ -124,6 +127,8 @@ def evaluate_access(payload: DecisionInput) -> DecisionResult:
         validate_decision_input(payload)
     except InvalidEvidenceError as exc:
         return _safe_deny(f"Decision input was rejected: {exc}")
+    except Exception:  # noqa: BLE001 - a payload of the wrong shape must fail closed
+        return _safe_deny("Decision input was rejected: it is not a complete DecisionInput.")
 
     try:
         return _evaluate_valid_input(payload)

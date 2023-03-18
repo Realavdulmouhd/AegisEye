@@ -187,3 +187,66 @@ def test_spoof_indicators_are_reported_once() -> None:
     reasons = evaluate_access(payload).reasons
 
     assert sum("screen_moire" in reason for reason in reasons) == 1
+
+
+@pytest.mark.parametrize("part", ["biometric", "liveness", "context", "policy"])
+def test_missing_evidence_object_fails_closed(part: str) -> None:
+    payload = replace(strong_payload(), **{part: None})
+
+    assert evaluate_access(payload).decision == AccessDecision.SYSTEM_ERROR_SAFE_DENY
+
+
+def test_non_payload_fails_closed() -> None:
+    assert evaluate_access("not a payload").decision == AccessDecision.SYSTEM_ERROR_SAFE_DENY  # type: ignore[arg-type]
+
+
+def test_unknown_replay_risk_withholds_direct_grant() -> None:
+    payload = strong_payload()
+    payload = replace(payload, liveness=replace(payload.liveness, replay_risk=ReplayRisk.UNKNOWN))
+
+    result = evaluate_access(payload)
+
+    assert result.decision == AccessDecision.STEP_UP_REQUIRED
+    assert "replay_check" in result.required_step_up
+
+
+def test_unknown_device_withholds_direct_grant() -> None:
+    payload = strong_payload()
+    payload = replace(payload, context=replace(payload.context, device_trust=DeviceTrust.UNKNOWN))
+
+    result = evaluate_access(payload)
+
+    assert result.decision == AccessDecision.STEP_UP_REQUIRED
+    assert "trusted_device" in result.required_step_up
+
+
+def test_failed_challenge_withholds_direct_grant() -> None:
+    payload = strong_payload()
+    payload = replace(payload, liveness=replace(payload.liveness, challenge_passed=False))
+
+    result = evaluate_access(payload)
+
+    assert result.granted is False
+    assert "liveness_challenge" in result.required_step_up
+
+
+def test_explicit_liveness_failure_denies_even_when_not_required() -> None:
+    payload = strong_payload()
+    payload = replace(
+        payload,
+        liveness=replace(payload.liveness, liveness_passed=False),
+        policy=replace(payload.policy, require_liveness=False),
+    )
+
+    assert evaluate_access(payload).decision == AccessDecision.ACCESS_DENIED
+
+
+def test_policy_must_require_an_identity_modality() -> None:
+    payload = DecisionInput(
+        biometric=BiometricEvidence(gait_score=1.0),
+        liveness=strong_payload().liveness,
+        context=strong_payload().context,
+        policy=DecisionPolicy(require_face=False, require_eye=False, require_voice=False),
+    )
+
+    assert evaluate_access(payload).decision == AccessDecision.SYSTEM_ERROR_SAFE_DENY

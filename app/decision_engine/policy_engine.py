@@ -93,7 +93,9 @@ def evaluate_hard_security_rules(
     # Spoof indicators are not a hard deny on their own. The fusion step
     # reports them and withholds a direct grant.
 
-    if policy.require_liveness and liveness.liveness_passed is False:
+    # An explicit liveness failure is evidence of an attack, so it denies
+    # whether or not the policy requires liveness.
+    if liveness.liveness_passed is False:
         return (
             AccessDecision.ACCESS_DENIED,
             ["Liveness verification failed."],

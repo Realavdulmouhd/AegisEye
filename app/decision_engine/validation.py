@@ -4,7 +4,11 @@ import math
 from enum import Enum
 
 from app.decision_engine.evidence import (
+    BiometricEvidence,
+    ContextEvidence,
     DecisionInput,
+    DecisionPolicy,
+    LivenessEvidence,
     DeviceTrust,
     DoorStatus,
     ReplayRisk,
@@ -54,6 +58,18 @@ def validate_decision_input(payload: DecisionInput) -> None:
     compares false against every bound and would otherwise slip through range
     checks.
     """
+
+    if not isinstance(payload, DecisionInput):
+        raise InvalidEvidenceError("payload must be a DecisionInput.")
+
+    for part, part_type in (
+        ("biometric", BiometricEvidence),
+        ("liveness", LivenessEvidence),
+        ("context", ContextEvidence),
+        ("policy", DecisionPolicy),
+    ):
+        if not isinstance(getattr(payload, part), part_type):
+            raise InvalidEvidenceError(f"{part} evidence is missing or malformed.")
 
     biometric = payload.biometric
     for name in ("face", "eye", "voice", "eye_movement", "fingerprint", "gait"):
@@ -107,6 +123,11 @@ def validate_decision_input(payload: DecisionInput) -> None:
         "high_security_door",
     ):
         _require_bool(name, getattr(policy, name))
+
+    # Gait and fingerprint are supporting evidence only. Without a required
+    # face, eye or voice score, one weak modality could reach a grant.
+    if not (policy.require_face or policy.require_eye or policy.require_voice):
+        raise InvalidEvidenceError("policy must require face, eye or voice evidence.")
 
     _require_count(
         "max_failed_attempts_before_lockdown",
