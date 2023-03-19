@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -170,19 +171,49 @@ def test_camera_returning_no_frame_raises_and_releases(monkeypatch: pytest.Monke
     assert BrokenCamera.released
 
 
+class _FakePortAudioError(Exception):
+    pass
+
+
+def _fake_sounddevice(**functions: object) -> SimpleNamespace:
+    return SimpleNamespace(PortAudioError=_FakePortAudioError, **functions)
+
+
 def test_missing_microphone_raises_microphone_error(monkeypatch: pytest.MonkeyPatch) -> None:
     def no_device(**_: object) -> None:
-        raise microphone_module.sd.PortAudioError("no input device")
+        raise _FakePortAudioError("no input device")
 
-    monkeypatch.setattr(microphone_module.sd, "check_input_settings", no_device)
+    fake = _fake_sounddevice(check_input_settings=no_device)
+    monkeypatch.setattr(microphone_module, "_sounddevice", lambda: fake)
 
     with pytest.raises(MicrophoneError):
         Microphone(AudioConfig()).record()
 
 
 def test_truncated_recording_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(microphone_module.sd, "check_input_settings", lambda **_: None)
-    monkeypatch.setattr(microphone_module.sd, "rec", lambda *_, **__: np.zeros((10, 1), dtype=np.float32))
+    fake = _fake_sounddevice(
+        check_input_settings=lambda **_: None,
+        rec=lambda *_, **__: np.zeros((10, 1), dtype=np.float32),
+    )
+    monkeypatch.setattr(microphone_module, "_sounddevice", lambda: fake)
+
+    with pytest.raises(MicrophoneError):
+        Microphone(AudioConfig()).record()
+
+
+def test_audio_library_that_cannot_start_raises_microphone_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import builtins
+
+    real_import = builtins.__import__
+
+    def failing_import(name: str, *args: object, **kwargs: object) -> object:
+        if name == "sounddevice":
+            raise OSError("PortAudio library not found")
+        return real_import(name, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(builtins, "__import__", failing_import)
 
     with pytest.raises(MicrophoneError):
         Microphone(AudioConfig()).record()

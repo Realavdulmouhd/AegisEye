@@ -1,13 +1,33 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import ModuleType
 
 import numpy as np
-import sounddevice as sd
 
 
 class MicrophoneError(RuntimeError):
     pass
+
+
+def _sounddevice() -> ModuleType:
+    """
+    Imports sounddevice only when the microphone is used.
+
+    The library starts PortAudio at import time and raises on machines with
+    no audio system, such as CI runners. Importing it lazily keeps the rest
+    of the voice package usable there.
+    """
+
+    try:
+        import sounddevice
+    except Exception as exc:  # noqa: BLE001 - any import failure means no audio
+        raise MicrophoneError(
+            "The audio library could not start. Check that PortAudio is "
+            "installed and that an audio device is available."
+        ) from exc
+
+    return sounddevice
 
 
 @dataclass(frozen=True)
@@ -31,6 +51,7 @@ class Microphone:
         count = round(
             self.config.sample_rate * self.config.duration_seconds
         )
+        sd = _sounddevice()
 
         try:
             sd.check_input_settings(
@@ -63,7 +84,7 @@ class Microphone:
     def devices() -> list[tuple[int, str]]:
         result: list[tuple[int, str]] = []
 
-        for index, item in enumerate(sd.query_devices()):
+        for index, item in enumerate(_sounddevice().query_devices()):
             if int(item["max_input_channels"]) > 0:
                 result.append((index, str(item["name"])))
 

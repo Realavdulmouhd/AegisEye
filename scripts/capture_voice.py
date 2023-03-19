@@ -89,7 +89,12 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.list_devices:
-        for index, name in Microphone.devices():
+        try:
+            devices = Microphone.devices()
+        except MicrophoneError as exc:
+            print(f"Cannot list devices: {exc}", file=sys.stderr)
+            return 1
+        for index, name in devices:
             print(f"{index}: {name}")
         return 0
 
