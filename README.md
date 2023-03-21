@@ -2,6 +2,8 @@
 
 **Risk-aware biometric authentication and secure access control**
 
+Website: [realavdulmouhd.github.io/AegisEye](https://realavdulmouhd.github.io/AegisEye/)
+
 AegisEye is a research project I'm building to understand how face, eye, and voice evidence can work together in an access control system. The idea is to look beyond a simple biometric match and examine the harder questions: Was the sample captured properly? Can the evidence be trusted? Does the person have permission to enter? What should happen when signals disagree?
 
 My interest in this work grew from studying cybersecurity at Bayero University Kano, Nigeria, and spending more time building software. I enjoy the engineering side of security, particularly turning threat models and security requirements into systems I can test, break, and improve.
@@ -138,6 +140,7 @@ The goal is to build an understandable system with clear security boundaries, no
 Cybersecurity studies at Bayero University Kano, Nigeria. Interested in software engineering, applied AI, and secure systems.
 
 GitHub: [@Realavdulmouhd](https://github.com/Realavdulmouhd)
+Website: [realavdulmouhd.github.io/AegisEye](https://realavdulmouhd.github.io/AegisEye/)
 
 ## Status
 

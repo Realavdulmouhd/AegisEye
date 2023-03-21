@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdurrahman Suleiman</title>
+<meta name="description" content="Abdurrahman Suleiman. Cybersecurity student at Bayero University Kano, building AegisEye.">
+<meta property="og:title" content="Abdurrahman Suleiman">
+<meta property="og:description" content="Cybersecurity student in Kano, Nigeria. Building AegisEye.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231a7f37'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0b0f14);
+  --ink: light-dark(#121212, #e7ecf0);
+  --soft: light-dark(#5b6168, #8f9aa5);
+  --line: light-dark(#ebebeb, #1d242c);
+  --panel: light-dark(#f8f9f8, #11171d);
+  --green: light-dark(#1a7f37, #3fb950);
+  --tint: light-dark(#e7f4ea, #10261a);
+  --dot: light-dark(#e3e6e3, #1a2129);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15.5px/1.75 "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--green); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--tint); color: var(--green); }
+
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.bar { max-width: 860px; margin: 0 auto; padding: 10px max(16px, 4vw); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); text-decoration: none; font-size: 15px; }
+.logo i { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--tint); }
+nav { display: flex; gap: 2px; flex-wrap: wrap; }
+nav button {
+  font: inherit; font-size: 15px; color: var(--soft);
+  background: none; border: 0; border-radius: 10px;
+  padding: 8px 14px; min-height: 44px; cursor: pointer;
+  transition: color .15s, background-color .15s;
+}
+nav button:hover { color: var(--ink); }
+nav button[aria-selected=true] { color: var(--green); background: var(--tint); font-weight: 500; }
+
+main { max-width: 860px; margin: 0 auto; padding: 0 max(16px, 4vw) 56px; }
+section[hidden] { display: none; }
+.page { animation: rise .35s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+h1 { font-size: clamp(26px, 4.8vw, 38px); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 10px; text-wrap: balance; }
+h2 { font-size: 17px; margin: 52px 0 16px; letter-spacing: -.01em; }
+h3 { font-size: 16px; margin: 0; }
+p { margin: 0 0 16px; }
+.lede { color: var(--soft); margin: 0; max-width: 46ch; }
+
+.hero {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center;
+  padding: clamp(40px, 8vw, 84px) 0 clamp(28px, 5vw, 48px);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0 calc(-1 * max(16px, 4vw)); z-index: -1;
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+.where { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--soft); border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 12px 3px 10px; margin-bottom: 18px; }
+.where b { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: blink 2.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+
+.eye { width: clamp(150px, 26vw, 236px); aspect-ratio: 1; }
+.eye svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#pupil { transition: transform .25s ease-out; }
+.sweep { animation: sweep 5s ease-in-out infinite; }
+@keyframes sweep { 0%, 100% { transform: translateY(-66px); } 50% { transform: translateY(66px); } }
+.ring { transform-origin: 0 0; animation: turn 18s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { position: relative; padding-left: 26px; margin-bottom: 14px; }
+.list li::before { content: "·"; position: absolute; left: 7px; top: 0; color: var(--soft); font-weight: 700; }
+
+.now { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 18px 20px; margin-top: 40px; }
+.now span { color: var(--green); font-weight: 600; white-space: nowrap; }
+.now p { margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.chips li { border: 1px solid var(--line); border-radius: 8px; padding: 3px 11px; font-size: 14px; white-space: nowrap; background: var(--bg); transition: border-color .15s, color .15s; }
+.chips li:hover { border-color: var(--green); color: var(--green); }
+
+.card { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; background: var(--bg); }
+a.card:hover { border-color: var(--green); transform: translateY(-2px); }
+.card h3 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.card p { color: var(--soft); margin: 6px 0 0; }
+.card small { color: var(--green); font-size: 13.5px; white-space: nowrap; }
+
+.top { padding: clamp(40px, 7vw, 72px) 0 8px; }
+
+.flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.flow { border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 6px; background: var(--panel); }
+.flow h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.pill { font-size: 12.5px; font-weight: 500; padding: 1px 9px; border-radius: 999px; background: var(--tint); color: var(--green); white-space: nowrap; }
+.pill.off { background: transparent; color: var(--soft); border: 1px dashed var(--soft); }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { position: relative; padding: 0 0 20px 30px; font-size: 14.5px; line-height: 1.55; }
+.steps li::before { content: ""; position: absolute; left: 3px; top: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--panel); border: 2px solid var(--green); }
+.steps li::after { content: ""; position: absolute; left: 8px; top: 20px; bottom: 0; width: 1.5px; background: var(--line); }
+.steps li:last-child::after { display: none; }
+.steps.off li::before { border: 2px dashed var(--soft); }
+.steps small { display: block; color: var(--soft); font-size: 13px; margin-top: 2px; }
+
+.table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 500; color: var(--soft); font-size: 13.5px; background: var(--panel); }
+td:last-child { white-space: nowrap; }
+.ok { color: var(--green); }
+.wip { color: light-dark(#9a6700, #d29922); }
+.no { color: var(--soft); }
+
+.post { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.post:last-child { border-bottom: 1px solid var(--line); }
+.post p { grid-column: 1 / -1; color: var(--soft); margin: 0; }
+.post span { color: var(--soft); font-size: 13.5px; white-space: nowrap; }
+.post:hover h3 { color: var(--green); }
+.reader { display: none; max-width: 64ch; }
+.reader.open { display: block; }
+.reader p { font-size: 16px; line-height: 1.85; }
+.back { font: inherit; font-size: 14.5px; color: var(--green); background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; margin-top: clamp(32px, 6vw, 56px); }
+
+.links { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.links li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.links span { color: var(--soft); font-size: 14px; }
+.copy { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.copy:hover { border-color: var(--green); color: var(--green); }
+
+footer { max-width: 860px; margin: 0 auto; padding: 22px max(16px, 4vw) 40px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--soft); font-size: 13.5px; border-top: 1px solid var(--line); }
+
+@media (max-width: 680px) {
+  .hero { grid-template-columns: 1fr; gap: 18px; padding-top: 32px; }
+  .eye { order: -1; width: 150px; }
+  .flows { grid-template-columns: 1fr; }
+  .logo span { display: none; }
+  nav button { padding: 8px 10px; font-size: 14.5px; }
+  .now { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="#about"><i></i><span>abdurrahman</span></a>
+    <nav role="tablist" aria-label="Pages">
+      <button role="tab" id="tab-about" data-page="about">About</button>
+      <button role="tab" id="tab-research" data-page="research">Research</button>
+      <button role="tab" id="tab-blog" data-page="blog">Blog</button>
+      <button role="tab" id="tab-contact" data-page="contact">Contact</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section id="about" class="page" role="tabpanel" aria-labelledby="tab-about">
+  <div class="hero">
+    <div>
+      <div class="where"><b></b>Kano, Nigeria</div>
+      <h1>Abdurrahman Suleiman</h1>
+      <p class="lede">cybersecurity student at Bayero University Kano. building AegisEye.</p>
+    </div>
+    <div class="eye" aria-hidden="true">
+      <svg viewBox="-100 -100 200 200">
+        <defs>
+          <radialGradient id="iris" r="1">
+            <stop offset=".3" stop-color="var(--green)"/>
+            <stop offset="1" stop-color="var(--green)" stop-opacity=".25"/>
+          </radialGradient>
+          <clipPath id="clip"><circle r="66"/></clipPath>
+        </defs>
+        <circle r="92" fill="none" stroke="var(--line)"/>
+        <g class="ring"><circle r="92" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="46 532"/></g>
+        <g id="pupil">
+          <circle r="66" fill="url(#iris)"/>
+          <g id="fibers" stroke="var(--bg)" stroke-width=".7" opacity=".5"></g>
+          <circle r="24" fill="var(--ink)"/>
+          <circle cx="-8" cy="-9" r="5.5" fill="var(--bg)" opacity=".9"/>
+        </g>
+        <g clip-path="url(#clip)"><rect class="sweep" x="-70" y="-1" width="140" height="2" fill="var(--bg)" opacity=".85"/></g>
+        <path d="M-84 -60v-24h24M60 -84h24v24M84 60v24h-24M-60 84h-24v-24" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+
+  <h2>About:</h2>
+  <ul class="list">
+    <li>building <a href="#research">AegisEye</a>, an access control system that checks face, eye and voice evidence and asks whether it can be trusted before anyone gets in.</li>
+    <li>studying cybersecurity at Bayero University Kano, Nigeria.</li>
+    <li>i like the engineering side of security. take a threat model, build the thing, then try to break it.</li>
+    <li>my local prototype runs on FastAPI and PostgreSQL, captures from a webcam and mic, and stores biometric templates encrypted.</li>
+    <li>i write down what i've tested and what i haven't. a demo that works once proves very little.</li>
+    <li>also into software engineering and applied AI.</li>
+  </ul>
+
+  <div class="now">
+    <span>right now:</span>
+    <p>making enrollment require an authenticated operator, then starting liveness and replay tests.</p>
+  </div>
+
+  <h2>Project:</h2>
+  <a class="card" href="#research">
+    <h3>AegisEye <small>read more →</small></h3>
+    <p>multi-modal biometric access control with risk scoring, encrypted templates and an audit trail.</p>
+  </a>
+
+  <h2>Tools i use:</h2>
+  <ul class="chips">
+    <li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>SQLAlchemy</li><li>Alembic</li><li>OpenCV</li><li>NumPy</li><li>SoundDevice</li><li>cryptography</li><li>Pytest</li><li>Docker</li>
+  </ul>
+</section>
+
+<section id="research" class="page" role="tabpanel" aria-labelledby="tab-research" hidden>
+  <div class="top">
+    <h1>AegisEye</h1>
+    <p class="lede">risk-aware biometric authentication and access control</p>
+  </div>
+
+  <h2>Why i'm building it</h2>
+  <p>Most face-unlock demos stop once the match score looks good. I wanted to work on the questions around that score. Was the sample captured properly? Can the evidence be trusted? Is this person allowed in at all? And what should happen when the face says yes and the voice says no?</p>
+
+  <h2>How it works</h2>
+  <div class="flows">
+    <div class="flow">
+      <h3>Enrollment <span class="pill">working locally</span></h3>
+      <ol class="steps">
+        <li>Camera and microphone<small>explicit consent, samples kept in memory briefly</small></li>
+        <li>Face, eye and voice capture<small>OpenCV detection, SoundDevice recording</small></li>
+        <li>Quality checks<small>bad samples get rejected before feature extraction</small></li>
+        <li>Feature extraction<small>versioned, labeled, still experimental</small></li>
+        <li>Template protection<small>encrypted with Fernet</small></li>
+        <li>PostgreSQL and audit trail<small>duplicate checks plus an enrollment log</small></li>
+      </ol>
+    </div>
+    <div class="flow">
+      <h3>Authentication <span class="pill off">planned</span></h3>
+      <ol class="steps off">
+        <li>Biometric and context evidence<small>identity signals plus the environment</small></li>
+        <li>Validation and policy<small>who's authorized, is it live</small></li>
+        <li>Risk scoring and fusion<small>combine face, eye and voice with calibrated weights</small></li>
+        <li>Explainable decision<small>every allow or deny comes with a reason</small></li>
+        <li>Door simulator and audit<small>a simulated door first, nothing physical</small></li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Where things stand</h2>
+  <div class="table">
+    <table>
+      <thead><tr><th>Part</th><th>Status</th></tr></thead>
+      <tbody id="status"></tbody>
+    </table>
+  </div>
+
+  <h2>Rules i follow</h2>
+  <ul class="list">
+    <li>capture and authorization stay in separate layers. a clear image doesn't prove who someone is.</li>
+    <li>a quality score is never treated as a probability of identity.</li>
+    <li>raw images, recordings, keys and credentials never go in the repo.</li>
+    <li>no security claim until there's a controlled test with measured results behind it.</li>
+  </ul>
+
+  <h2>Next up</h2>
+  <ul class="list">
+    <li>authenticated operator access for enrollment</li>
+    <li>template lifecycle and revocation</li>
+    <li>genuine vs impostor score distributions</li>
+    <li>presentation-attack and replay testing</li>
+    <li>liveness challenges with written threat assumptions</li>
+    <li>audit integrity checks and controlled failure testing</li>
+  </ul>
+
+  <h2>Code</h2>
+  <a class="card" href="https://github.com/Realavdulmouhd/AegisEye">
+    <h3>Realavdulmouhd/AegisEye <small>github →</small></h3>
+    <p>docs and architecture notes are up. source goes up after i finish reviewing it for secrets and biometric data.</p>
+  </a>
+</section>
+
+<section id="blog" class="page" role="tabpanel" aria-labelledby="tab-blog" hidden>
+  <div id="posts">
+    <div class="top">
+      <h1>Blog</h1>
+      <p class="lede">notes from building AegisEye.</p>
+    </div>
+    <div id="post-list" style="margin-top:32px"></div>
+  </div>
+  <div id="post-body"></div>
+</section>
+
+<section id="contact" class="page" role="tabpanel" aria-labelledby="tab-contact" hidden>
+  <div class="top">
+    <h1>Contact</h1>
+    <p class="lede">happy to talk about security research, internships or anything AegisEye.</p>
+  </div>
+  <h2>Find me</h2>
+  <ul class="links">
+    <li><a href="https://github.com/Realavdulmouhd">github.com/Realavdulmouhd</a><button class="copy" type="button" data-copy="https://github.com/Realavdulmouhd">copy</button></li>
+    <li><a href="https://github.com/Realavdulmouhd/AegisEye">AegisEye repo</a><span>docs and notes</span></li>
+    <li><a href="https://github.com/Realavdulmouhd/AegisEye/blob/main/SECURITY.md">Found a security bug?</a><span>i'd like to hear about it privately</span></li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <span>© <span id="year"></span> Abdurrahman Suleiman</span>
+  <span>Kano, Nigeria</span>
+</footer>
+
+<script>
+{
+  const status = [
+    ["Enrollment pipeline", "works locally", "ok"],
+    ["Encrypted templates (Fernet)", "works locally", "ok"],
+    ["Duplicate checks and audit log", "works locally", "ok"],
+    ["Webcam and mic quality checks", "works locally", "ok"],
+    ["Face, eye and voice features", "experimental", "wip"],
+    ["Liveness and replay defense", "not started", "no"],
+    ["Multi-modal fusion", "not started", "no"],
+    ["Door simulator", "planned", "no"]
+  ];
+
+  const posts = [
+    {
+      slug: "quality-vs-identity",
+      title: "Capture quality and identity are different numbers",
+      intro: "Why AegisEye keeps capture, identity and authorization in separate layers.",
+      text: [
+        "In a biometric pipeline it's easy to let the quality score carry more weight than it should. The image is sharp, the audio is clean, so the match must be good.",
+        "A quality check only tells you the sample is usable. A sharp photo of the wrong person passes it just fine.",
+        "So AegisEye has two layers. The acquisition layer runs the camera and mic, finds faces and eyes, and screens quality. It has no say over the door. The decision layer looks at identity evidence, who's authorized, liveness and context.",
+        "With the layers apart I can test each one on its own, and a bug in capture can't slip through as an access decision."
+      ]
+    },
+    {
+      slug: "no-code-yet",
+      title: "Why the repo has no code yet",
+      intro: "Biometric projects attract secrets. Here's what I check before pushing.",
+      text: [
+        "The AegisEye repo is docs only for now, and that's on purpose.",
+        "Face images, voice clips, encryption keys, database passwords and .env files all sit close to this code, and git remembers everything. Deleting a leaked key in the next commit doesn't help much. You have to revoke it and assume someone already pulled it.",
+        "Before the source goes up I'm reviewing it for secrets, biometric data and local config. The .gitignore already blocks images, audio, keys and database dumps, and the capture scripts hold samples in memory only for as long as they need them."
+      ]
+    },
+    {
+      slug: "what-the-demo-proves",
+      title: "What my demo doesn't prove",
+      intro: "It runs. That's about all it shows so far.",
+      text: [
+        "The demo works. Camera on, face found, quality checked, template encrypted and saved.",
+        "That shows the happy path runs. It tells me nothing about a printed photo, a replayed voice clip or a phone screen held up to the webcam.",
+        "My face, eye and voice features are processing experiments right now, built from image transforms and spectral summaries. They aren't validated identity embeddings, and I don't call them that.",
+        "Next I want to measure genuine vs impostor scores, run presentation-attack and replay tests, and only then connect anything to a simulated door."
+      ]
+    }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const minutes = p => Math.max(1, Math.round(p.text.join(" ").split(/\s+/).length / 200));
+
+  $("status").innerHTML = status.map(([part, state, cls]) =>
+    `<tr><td>${esc(part)}</td><td class="${cls}">${esc(state)}</td></tr>`).join("");
+
+  $("post-list").innerHTML = posts.map(p => `
+    <a class="post" href="#blog" data-slug="${esc(p.slug)}">
+      <h3>${esc(p.title)}</h3><span>${minutes(p)} min read</span>
+      <p>${esc(p.intro)}</p>
+    </a>`).join("");
+
+  $("post-body").innerHTML = posts.map(p => `
+    <article class="reader" id="post-${esc(p.slug)}">
+      <button class="back" type="button">← all posts</button>
+      <h1>${esc(p.title)}</h1>
+      <p class="lede" style="margin-bottom:28px">${minutes(p)} min read</p>
+      ${p.text.map(t => `<p>${esc(t)}</p>`).join("")}
+    </article>`).join("");
+
+  function openPost(slug) {
+    $("posts").hidden = Boolean(slug);
+    document.querySelectorAll(".reader").forEach(a => a.classList.toggle("open", a.id === "post-" + slug));
+    window.scrollTo(0, 0);
+  }
+
+  $("post-list").addEventListener("click", e => {
+    const link = e.target.closest("[data-slug]");
+    if (!link) return;
+    e.preventDefault();
+    openPost(link.dataset.slug);
+  });
+  $("post-body").addEventListener("click", e => {
+    if (e.target.closest(".back")) openPost(null);
+  });
+
+  const pages = ["about", "research", "blog", "contact"];
+
+  function show(name) {
+    if (!pages.includes(name)) name = "about";
+    for (const p of pages) {
+      $(p).hidden = p !== name;
+      $("tab-" + p).setAttribute("aria-selected", p === name);
+    }
+    if (name !== "blog") openPost(null);
+  }
+
+  document.querySelector("nav").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (location.hash === "#" + btn.dataset.page) show(btn.dataset.page);
+    else location.hash = btn.dataset.page;
+    window.scrollTo(0, 0);
+  });
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+
+  document.addEventListener("click", async e => {
+    const btn = e.target.closest(".copy");
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      btn.textContent = "copied";
+    } catch {
+      btn.textContent = "couldn't copy";
+    }
+    setTimeout(() => (btn.textContent = "copy"), 1600);
+  });
+
+  let seed = 11, lines = "";
+  for (let i = 0; i < 80; i++) {
+    seed = seed * 16807 % 2147483647;
+    const a = (i / 80) * Math.PI * 2;
+    const r1 = 26 + (seed % 5);
+    const r2 = 54 + (seed % 11);
+    lines += `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * r2).toFixed(1)}" y2="${(Math.sin(a) * r2).toFixed(1)}"/>`;
+  }
+  $("fibers").innerHTML = lines;
+
+  const pupil = $("pupil");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still) {
+    window.addEventListener("pointermove", e => {
+      const box = pupil.ownerSVGElement.getBoundingClientRect();
+      if (!box.width) return;
+      const dx = e.clientX - (box.left + box.width / 2);
+      const dy = e.clientY - (box.top + box.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const pull = Math.min(10, d / 30);
+      pupil.style.transform = `translate(${(dx / d) * pull}px, ${(dy / d) * pull}px)`;
+    });
+  }
+
+  $("year").textContent = new Date().getFullYear();
+}
+</script>
+</body>
+</html>
