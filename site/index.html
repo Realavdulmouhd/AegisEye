@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: light-dark(#ffffff, #0b0f14);
   --ink: light-dark(#121212, #e7ecf0);
   --soft: light-dark(#5b6168, #8f9aa5);
@@ -24,7 +24,7 @@
   --dot: light-dark(#e3e6e3, #1a2129);
 }
 :root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
+:root[data-theme=dark] { color-scheme: light; }
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 80px; }
@@ -90,7 +90,7 @@ p { margin: 0 0 16px; }
 
 .eye { width: clamp(150px, 26vw, 236px); aspect-ratio: 1; }
 .eye svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#pupil { transition: transform .25s ease-out; }
+#pupil { transition: transform .6s ease-out; }
 .sweep { animation: sweep 5s ease-in-out infinite; }
 @keyframes sweep { 0%, 100% { transform: translateY(-66px); } 50% { transform: translateY(66px); } }
 .ring { transform-origin: 0 0; animation: turn 18s linear infinite; }
@@ -166,7 +166,7 @@ footer { max-width: 860px; margin: 0 auto; padding: 22px max(16px, 4vw) 40px; di
   .now { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .page { animation: none; }
 }
 </style>
 </head>
@@ -336,7 +336,7 @@ footer { max-width: 860px; margin: 0 auto; padding: 22px max(16px, 4vw) 40px; di
 </main>
 
 <footer>
-  <span>© <span id="year"></span> Abdurrahman Suleiman</span>
+  <span>© 2023 Abdurrahman Suleiman</span>
   <span>Kano, Nigeria</span>
 </footer>
 
@@ -469,7 +469,7 @@ footer { max-width: 860px; margin: 0 auto; padding: 22px max(16px, 4vw) 40px; di
   $("fibers").innerHTML = lines;
 
   const pupil = $("pupil");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   if (!still) {
     window.addEventListener("pointermove", e => {
       const box = pupil.ownerSVGElement.getBoundingClientRect();
@@ -482,7 +482,14 @@ footer { max-width: 860px; margin: 0 auto; padding: 22px max(16px, 4vw) 40px; di
     });
   }
 
-  $("year").textContent = new Date().getFullYear();
+  let idle = 0;
+  window.addEventListener("pointermove", () => (idle = Date.now()));
+  setInterval(() => {
+    if (Date.now() - idle < 2500) return;
+    const a = Math.random() * Math.PI * 2;
+    const r = 4 + Math.random() * 8;
+    pupil.style.transform = `translate(${(Math.cos(a) * r).toFixed(1)}px, ${(Math.sin(a) * r).toFixed(1)}px)`;
+  }, 1400);
 }
 </script>
 </body>
