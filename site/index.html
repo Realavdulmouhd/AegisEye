@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --bg: light-dark(#ffffff, #0b0f14);
   --ink: light-dark(#121212, #e7ecf0);
   --soft: light-dark(#5b6168, #8f9aa5);
@@ -24,7 +24,7 @@
   --dot: light-dark(#e3e6e3, #1a2129);
 }
 :root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 80px; }
@@ -205,11 +205,11 @@ footer { max-width: 860px; margin: 0 auto; padding: 22px max(16px, 4vw) 40px; di
         <g class="ring"><circle r="92" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="46 532"/></g>
         <g id="pupil">
           <circle r="66" fill="url(#iris)"/>
-          <g id="fibers" stroke="var(--bg)" stroke-width=".7" opacity=".5"></g>
-          <circle r="24" fill="var(--ink)"/>
-          <circle cx="-8" cy="-9" r="5.5" fill="var(--bg)" opacity=".9"/>
+          <g id="fibers" stroke="#ffffff" stroke-width=".7" opacity=".45"></g>
+          <circle r="24" fill="#0d1117"/>
+          <circle cx="-8" cy="-9" r="5.5" fill="#ffffff" opacity=".9"/>
         </g>
-        <g clip-path="url(#clip)"><rect class="sweep" x="-70" y="-1" width="140" height="2" fill="var(--bg)" opacity=".85"/></g>
+        <g clip-path="url(#clip)"><rect class="sweep" x="-70" y="-1" width="140" height="2" fill="#ffffff" opacity=".85"/></g>
         <path d="M-84 -60v-24h24M60 -84h24v24M84 60v24h-24M-60 84h-24v-24" fill="none" stroke="var(--ink)" stroke-width="2"/>
       </svg>
     </div>
