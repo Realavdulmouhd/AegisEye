@@ -62,3 +62,8 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local capture output and uploads
+uploads/
+raw_biometric_samples/
+*.bak

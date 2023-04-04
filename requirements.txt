@@ -1,0 +1,19 @@
+# Runtime dependencies. Python 3.11 or newer.
+fastapi[standard-no-fastapi-cloud-cli]==0.165.0
+uvicorn[standard]==0.55.0
+
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+alembic==1.20.1
+
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
+
+cryptography==51.0.0
+
+numpy==2.4.6
+# OpenCV 5 moved the Haar cascade classifier out of the main package, and
+# the face and eye detectors depend on it.
+opencv-python==4.14.0.94
+sounddevice==0.5.6
